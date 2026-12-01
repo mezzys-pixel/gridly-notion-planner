@@ -43,27 +43,40 @@ Open a blank note on your computer to hold things for a few minutes: your **Noti
 
 **3.** In Notion, make a **new page** and name it **Gridly**. Leave it empty.
 
-> 📷 Screenshot 3: the new, empty page
+![The new empty Gridly page in Notion](images/3.png)
 
-**4.** Go to **notion.so/my-integrations** and create a new integration (Notion may call it a "connection"):
+**4.** Go to **notion.so/my-integrations** and create a new connection (older screens call it an "integration"):
 
-- Name: **Gridly**
-- Workspace: yours
-- Type: **Internal**
+- Connection name: **Gridly**
+- Development workspace: yours
+- Authentication method: **API token** (not OAuth)
 
-Save it.
+Click **Create connection**.
 
-> 📷 Screenshot 4: the form, filled in
+![Developer connections, with the New connection button](images/4-a.png)
 
-**5.** Find the **Internal Integration Secret** (it may be under a **Configuration** or **Secrets** tab). Click **Show**, then **Copy**. Paste it into your blank note. This is your **Notion key**.
+![The New connection form, filled in](images/4-b.png)
 
-> 📷 Screenshot 5: where the Show and Copy buttons are (**key hidden**)
+**5.** Under **Integration token**, find the **API token** box and click the **copy** icon (two overlapping squares). Paste it into your blank note. This is your **Notion key**. You don't need to reveal it.
 
-**6.** Go back to your empty **Gridly** page. Click **•••** (top right) → **Connections** → choose **Gridly** → confirm.
+Then, under **Capabilities** on the same page, set these and save if Notion asks:
+
+| Capability | Setting |
+|---|---|
+| Read content, Update content, Insert content | **Ticked** |
+| Read comments, Insert comments | Not ticked |
+| User capabilities | **No user information** |
+| Agent capabilities | Not ticked |
+
+![The API token box and the capabilities](images/5.png)
+
+**6.** Go back to your empty **Gridly** page. Click **•••** (top right) → **Connections** → choose **Gridly** → in the box that opens, click **Add to page**.
 
 Give it **this one page only**.
 
-> 📷 Screenshot 6: the ••• menu with Connections, and Gridly selected
+![The ••• menu, Connections, with Gridly in the list](images/6-a.png)
+
+![The Add Gridly to this page box](images/6-b.png)
 
 ---
 
@@ -71,13 +84,15 @@ Give it **this one page only**.
 
 **7.** Create a free account at **dash.cloudflare.com** and confirm your email.
 
-> 📷 Screenshot 7: the Cloudflare dashboard after signing in
+![The Cloudflare dashboard after signing in](images/7.png)
 
 **8.** Open **Workers & Pages** → **Create application** → **Start with Hello World!**. Name it `gridly-bridge` and click **Deploy**.
 
 If Cloudflare asks you to choose a subdomain, pick any short name.
 
-> 📷 Screenshot 8: the Hello World choice and the name box
+![Workers & Pages, with the Create application button](images/8-a.png)
+
+![The Deploy Hello World screen](images/8-b.png)
 
 **9.** Click **Edit code**. Click inside the code, select everything (**Ctrl+A**, or **⌘A** on a Mac) and delete it.
 
@@ -85,39 +100,56 @@ If Cloudflare asks you to choose a subdomain, pick any short name.
 
 You don't change anything in this file.
 
-> 📷 Screenshot 9: the pasted code and the Deploy button
+![The pasted code and the Deploy button](images/9.png)
 
-**11.** Copy your Worker's address into your note. It looks like `https://gridly-bridge.yourname.workers.dev`. This is your **bridge address**.
+**11.** Copy your Worker's address into your note. You'll find it in the address bar at the top of the **Preview** panel on the right. It looks like `https://gridly-bridge.yourname.workers.dev`. This is your **bridge address**.
 
-> 📷 Screenshot 10: where the Worker's address is shown
+![The Worker's address at the top of the preview panel](images/10.png)
 
-**12.** Make the storage box. In Cloudflare's left menu, find **Workers KV** (under **Storage & Databases**) → **Create namespace**. Name it `gridly-kv`.
+**12.** Make the storage box. In Cloudflare's left menu, find **Workers KV** (under **Storage & Databases**) → **Create namespace**. Fill in the pop-up:
 
-> 📷 Screenshot 11: the new namespace
+- Namespace name: `gridly-kv`
+- Data location: **Standard** (leave it as it is; don't choose Jurisdiction)
 
-**13.** Plug it into your bridge. Open your `gridly-bridge` Worker → **Settings** → **Bindings** → **Add** → **KV namespace**.
+Click **Create**.
 
-- Variable name: `GRIDLY_KV` (type it exactly)
-- Namespace: `gridly-kv`
+![The Create a KV namespace window](images/11.png)
 
-Save or deploy.
+**13.** Plug it into your bridge. Open your `gridly-bridge` Worker → **Settings** → **Bindings** → **Add**. A window called **Add a binding** opens.
 
-> 📷 Screenshot 12: the binding filled in
+1. In the list on the **left**, click **KV namespace**. Cloudflare doesn't always pick it for you, so check that it's highlighted and the right side says **KV Namespace**.
+2. A second window, **Add a KV namespace binding**, opens. Fill it in:
+   - **Variable name:** `GRIDLY_KV`. Type it exactly, in capitals, with an **underscore** (`_`) between the words, **not a hyphen** (`-`). Cloudflare may fill in `GRIDLY-KV` with a hyphen for you, so check it and fix it.
+   - **KV namespace** (under Production): choose `gridly-kv`.
+   - Leave **Use production value** ticked.
+3. Click **Add Binding**.
+
+![Settings, with the Add binding button](images/12-a.png)
+
+![The Add a binding window with KV namespace chosen](images/12-b.png)
+
+![The KV namespace binding, filled in](images/12-c.png)
 
 **14.** Make up an **access code**: at least 16 letters, numbers and hyphens, with no spaces. Don't reuse a password. Write it in your note.
 
-**15.** In your Worker, go to **Settings** → **Variables and Secrets** → **Add**. Add these two, both with the type **Secret**, then **Deploy**:
+An easy way is to join 4 or more unrelated words and a few numbers with hyphens. For example: `purple-lamp-river-cactus-4827`
 
-| Variable name | Value |
-|---|---|
-| `NOTION_TOKEN` | your Notion key from step 5 |
-| `ACCESS_CODE` | your access code from step 14 |
+**Don't copy this example.** Make your own, and don't use symbols like `&`, `#` or `+`, or spaces; they can break your link.
 
-> 📷 Screenshot 13: both secrets listed (values stay hidden)
+**15.** In your Worker, go to **Settings** → **Variables and Secrets** → **Add**. An **Add environment variable** window opens. Leave **Production** ticked. Add these two (click **+ Add** for the second row), and make sure **Secret is ticked** on both rows:
 
-**16.** Check it. Open your bridge address in a new tab. You'll see **Gridly bridge ✓ is running**. Type your access code and click **Test connection**. You want a ✅.
+| Key | Value | Secret |
+|---|---|---|
+| `NOTION_TOKEN` | your Notion key from step 5 | **ticked** |
+| `ACCESS_CODE` | your access code from step 14 | **ticked** |
 
-> 📷 Screenshot 14: the green check message
+Type the keys exactly as shown, in capitals, with the underscore. Then click **Add 2 variables and deploy**.
+
+![The two secrets, values hidden](images/13.png)
+
+**16.** Check it. Open your bridge address in a new tab. You'll see **Gridly bridge ✓ is running**. Type your access code and click **Test connection**. You want a green ✅ saying **Code accepted**.
+
+![The bridge test page with the green Code accepted message](images/14.png)
 
 ---
 
@@ -135,17 +167,27 @@ On a Mac, if TextEdit turns the straight quotes `"` into curly ones `“ ”`, t
 
 **Never** put your Notion key or access code in this file.
 
-> 📷 Screenshot 15: config.js with an example address
+![config.js opened in Notepad](images/15.png)
 
-**18.** In Cloudflare: **Workers & Pages** → **Create application** → choose **Pages**, then **Drag and drop your files** (it may be called **Direct upload**).
+**18.** In Cloudflare: **Workers & Pages** → **Create application** → **Upload your static files**.
 
-> 📷 Screenshot 16: the upload choice
+You may see a note saying "Need to use the legacy Pages workflow? Continue to Pages". Ignore it and stay on this screen.
 
-**19.** Name the project (for example `my-gridly`), drag your whole **`widget` folder** into the box, and click **Deploy**.
+(Older Cloudflare screens call this **Pages** → **Direct upload** or **Drag and drop your files**. It's the same thing.)
 
-> 📷 Screenshot 17: the widget folder uploaded
+![Create application, with Upload your static files](images/16.png)
 
-**20.** Copy your new website address. It ends in `.pages.dev`.
+**19.** On the **Upload and deploy** screen, either drag your **`widget` folder** into the dotted box, or click the word **folder** in it and choose the `widget` folder. The files are listed. Below the list, type a **Worker name** (for example `my-gridly`; it must be different from your bridge's name). Then click **Deploy**.
+
+Upload the `widget` folder itself, not the whole download. You should see files like `index.html` and `config.js` in the list.
+
+![The Upload and deploy box](images/17-b.png)
+
+![The widget files listed and the Worker name box](images/17-a.png)
+
+**20.** In the **Workers & Pages** list, your new site appears at the top. Click the address under its name to open it, then copy it from the address bar. It ends in `.workers.dev` (or `.pages.dev` on older Cloudflare screens), for example `https://my-gridly.yourname.workers.dev`. It's a different address from your bridge's.
+
+![Workers & Pages, listing your new site above your bridge](images/17-c.png)
 
 ---
 
@@ -155,21 +197,23 @@ On a Mac, if TextEdit turns the straight quotes `"` into curly ones `“ ”`, t
 
 If you see a box with the link in it, copy the link from the box.
 
-> 📷 Screenshot 18: the access code box and button (**code and link hidden**)
+![The access code box and the Copy my Notion link button](images/18.png)
 
 **22.** On your **Gridly** page in Notion, type **/embed**, press Enter, paste the link and click **Embed link**.
 
-> 📷 Screenshot 19: typing /embed
->
-> 📷 Screenshot 20: the paste box (**link hidden**)
+![Typing /embed on the Gridly page](images/19.png)
+
+![The paste box with the Embed link button](images/20.png)
 
 **23.** Wait about 30 seconds while Gridly builds its database in your page. When you see **Your Gridly is ready!**, click **Got it**.
 
-> 📷 Screenshot 21: "Your Gridly is ready!"
+![Setting up your Gridly…](images/21-a.png)
+
+![Your Gridly is ready!](images/21-b.png)
 
 **24.** Drag the edges of the Gridly box to make it bigger. Click **Create** to add your first post.
 
-> 📷 Screenshot 22: Gridly with a first post
+![Gridly with a first post](images/22.png)
 
 🎉 Done. Delete your temporary note (save the access code in a password manager if you have one). It works in the Notion phone app too: just open the same page.
 
