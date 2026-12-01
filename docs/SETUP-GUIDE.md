@@ -233,6 +233,26 @@ Still stuck? Open an **Issue** on the GitHub page. **Never include your key, acc
 
 ---
 
+## Using Gridly on more than one page
+
+**The same Gridly on several pages.** On each page, type **/embed** and paste the same link you made in step 21. Every page shows the same posts, settings and notes. After a change in one, click **Refresh** in the others.
+
+The pages you embed it on don't need to be your Gridly page, and your Notion connection doesn't need access to them. Anyone who can open one of those pages can use Gridly and change your posts, because the link contains your access code. Only embed it on pages you keep private.
+
+**A different Gridly on another page** (for example a second planner for another account) needs its own bridge, because each bridge is tied to one Notion key and one Gridly database.
+
+1. Repeat steps 3 to 16 for the second Gridly: a new empty Notion page, a new connection and key, a new Worker (for example `gridly-bridge-2`), a new KV storage box, and a new access code.
+2. You can reuse the same website from Part 4.
+3. Make the link yourself. Take your website address and add the second bridge's address and access code to the end, like this:
+
+```
+https://my-gridly.yourname.workers.dev/#bridge=https://gridly-bridge-2.yourname.workers.dev&code=THE-SECOND-ACCESS-CODE
+```
+
+The **Copy my Notion link** button only knows the first bridge, so it can't make this link. Use letters, numbers and hyphens in the access code, so the link isn't broken.
+
+---
+
 ## Good to know
 
 - Your posts live in the **Gridly** database on your Notion page. You can rename its columns, but don't delete them or change their type.
