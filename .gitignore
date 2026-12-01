@@ -9,6 +9,12 @@
 gridly-backup-*.json
 gridly-text-*
 
+# Big video files (too large for GitHub; only the short demo GIF belongs here)
+*.mp4
+*.mov
+*.webm
+*.mkv
+
 # Editor and tool settings
 .claude/
 .vscode/
