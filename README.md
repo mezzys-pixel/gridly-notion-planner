@@ -4,7 +4,7 @@
 
 See how your feed will look *before* you post. Drag posts into order, add captions, dates and notes, and keep it all in your own Notion.
 
-<!-- DEMO GIF: add it here after recording, e.g. ![Gridly demo](docs/images/demo.gif) -->
+<p align="center"><img src="docs/images/demo.gif" alt="Gridly demo: adding a post, dragging posts in Plan mode, selecting posts and the pillars view" width="320"></p>
 
 ## Who it's for
 
