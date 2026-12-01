@@ -1,27 +1,46 @@
 # GRIDLY
 
-A free Instagram-style grid planner that lives inside your Notion page.
+**A free Instagram-style grid planner that lives inside your Notion page.**
 
-Plan your feed, drag posts into order, keep captions, dates, statuses, content pillars and notes, and see it all like your Instagram profile. Your content is stored in **your own** Notion.
+See how your feed will look *before* you post. Drag posts into order, add captions, dates and notes, and keep it all in your own Notion.
 
-You build your own copy, with your own free accounts. Nobody else holds your keys or your content.
+<!-- DEMO GIF: add it here after recording, e.g. ![Gridly demo](docs/images/demo.gif) -->
+
+## Who it's for
+
+- **Content creators** who plan their Instagram feed
+- **Business owners** who post on Instagram
+- **Social media managers** who already organize client work in Notion
+
+## What it does
+
+- **Looks like your profile.** A grid with tabs for posts, reels, stories and content pillars, plus your bio and highlights.
+- **Plan mode.** Drag posts into the order you want, then save. Pin up to 3 posts to the top.
+- **Every post type.** Photos, carousels, reels and stories. Add files from your computer, or paste a Google Drive, Dropbox or Canva link (Canva designs show live).
+- **Keep track.** Captions, publish dates, statuses (add your own), content pillars with their own colors, and notes on each post.
+- **Stay tidy.** Filter by status or pillar, archive or delete many posts at once, and hide old published posts automatically.
+- **Your data stays yours.** Everything is saved as a normal database in your Notion, so you can also edit it there.
+- **Light, dark or automatic**, and it works in the Notion phone app.
+
+**What it doesn't do:** it doesn't post to Instagram for you, and it doesn't show Instagram analytics. It's a planner.
 
 ## What you need
 
 - A Notion account (free)
 - A Cloudflare account (free)
+- About 30 minutes. No coding tools.
 
-No coding tools are needed.
+You build your own copy with your own free accounts. Nobody else holds your keys or your content.
 
 ## Set it up
 
-Follow the **[step-by-step setup guide](docs/SETUP-GUIDE.md)** (about 30 minutes). The short version:
+Follow the **[step-by-step setup guide](docs/SETUP-GUIDE.md)** (with a screenshot for each step). The short version:
 
 1. Download this project: **Code → Download ZIP**, then unzip it.
-2. In Notion, create a connection (integration), copy its key, and share **one empty page** with it.
-3. In Cloudflare, make a Worker and paste in [bridge/worker.js](bridge/worker.js). Add the settings listed in [bridge/README.md](bridge/README.md).
+2. In Notion, create a connection, copy its key, and share **one empty page** with it.
+3. In Cloudflare, make a Worker, paste in [bridge/worker.js](bridge/worker.js), and add the storage and secrets from [bridge/README.md](bridge/README.md).
 4. Open `widget/config.js` and paste in your Worker's address.
-5. Upload the `widget` folder to Cloudflare Pages (drag and drop) or GitHub Pages.
+5. Upload the `widget` folder to Cloudflare (drag and drop).
 6. Open your widget's address in a browser, type your access code and press **Copy my Notion link**.
 7. In Notion, type `/embed`, paste the link and press **Embed link**.
 
@@ -33,12 +52,17 @@ The first time it opens, Gridly builds its database in the page you shared.
 - **Never share your embed link.** It contains your access code.
 - Keep your Gridly Notion page private. Anyone who can open the page can see and change your Gridly.
 - Use a long access code made of letters, numbers and hyphens.
+- On Notion's free plan, stay the only member of your workspace. Invite other people as guests.
+
+## Help
+
+Stuck? See "If something goes wrong" in the [setup guide](docs/SETUP-GUIDE.md). If that doesn't solve it, open an **Issue** on this page. **Never include your key, access code or link.**
 
 ## What's in this project
 
 | Folder | What it is |
 |---|---|
-| `widget/` | Gridly itself (HTML, CSS and plain JavaScript) |
+| `widget/` | Gridly itself (HTML, CSS and plain JavaScript, no frameworks) |
 | `bridge/` | The small Cloudflare Worker that connects Gridly to Notion |
 | `docs/` | The setup guide and screenshots |
 
@@ -46,4 +70,4 @@ The first time it opens, Gridly builds its database in the page you shared.
 
 [MIT](LICENSE): you can use it, change it and share it.
 
-GRIDLY is not affiliated with Instagram, Notion, Canva or Cloudflare.
+GRIDLY is an independent project. It is not affiliated with or endorsed by Instagram, Notion, Canva or Cloudflare.
