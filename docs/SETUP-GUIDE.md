@@ -35,7 +35,7 @@ Open a blank note on your computer to hold things for a few minutes: your **Noti
 
 **2.** Unzip it. On Windows: right-click the file → **Extract All…** → **Extract**. On a Mac: double-click it.
 
-> 📷 Screenshot 2: the unzipped folder showing `widget`, `bridge` and `docs`
+![The unzipped folder, showing bridge, docs and widget](images/2.png)
 
 ---
 
