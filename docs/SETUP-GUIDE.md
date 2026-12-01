@@ -31,6 +31,8 @@ Open a blank note on your computer to hold things for a few minutes: your **Noti
 
 **1.** On this project's GitHub page, click the green **Code** button, then **Download ZIP**.
 
+> 📷 Screenshot 1: the Code button open, with Download ZIP
+
 **2.** Unzip it. On Windows: right-click the file → **Extract All…** → **Extract**. On a Mac: double-click it.
 
 ![The unzipped folder, showing bridge, docs and widget](images/2.png)
