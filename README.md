@@ -58,6 +58,10 @@ The first time it opens, Gridly builds its database in the page you shared.
 
 Stuck? See "If something goes wrong" in the [setup guide](docs/SETUP-GUIDE.md). If that doesn't solve it, open an **Issue** on this page. **Never include your key, access code or link.**
 
+## Suggestions
+
+Have an idea or a feature you'd like? Open an **Issue** on this page (the **Issues** tab → **New issue**) and start the title with **Idea:**. Tell us what you'd like to do and why. Ideas are welcome, though this is a small free project, so there's no promise of when (or whether) one gets built.
+
 ## What's in this project
 
 | Folder | What it is |
