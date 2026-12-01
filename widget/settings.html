@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<!-- GRIDLY · MIT License (see the LICENSE file) -->
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GRIDLY – Settings</title>
+  <!-- The Inter font (free, from Google Fonts). If it can't load, the device's own font is used. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" />
+  <!-- style.css gives us the colors and buttons; settings.css adds this page's layout -->
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="settings.css" />
+  <!-- Shared saving/loading code (must come before settings.js) -->
+  <script src="config.js"></script>
+  <script src="gridly-data.js"></script>
+</head>
+<body class="settings-body">
+
+  <div class="s-page">
+
+    <!-- HEADER: back arrow, "Settings", and "● Unsaved changes" after any change -->
+    <header class="s-header">
+      <a href="index.html" class="back-link" aria-label="Back to the grid" title="Back to the grid">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      </a>
+      <h1>Settings</h1>
+      <span id="saveStatus" class="save-status" hidden>Unsaved changes</span>
+    </header>
+
+    <!-- TABS (underline style, like the widget's tabs) -->
+    <nav class="s-tabs" role="tablist" aria-label="Settings sections">
+      <button class="s-tab" data-tab="general" role="tab" type="button">General</button>
+      <button class="s-tab" data-tab="profile" role="tab" type="button">Profile</button>
+      <button class="s-tab" data-tab="pillars" role="tab" type="button">Pillars</button>
+      <button class="s-tab" data-tab="connection" role="tab" type="button">Connection</button>
+    </nav>
+
+    <main class="s-main">
+
+      <!-- GENERAL -->
+      <div id="panel-general" class="s-panel" role="tabpanel">
+        <h2 class="s-heading">Appearance</h2>
+        <div class="s-card">
+          <div class="s-row">
+            <div>
+              <span class="s-row-title">Theme</span>
+              <p class="s-row-hint">Changes right away. Auto follows your device’s light or dark setting.</p>
+            </div>
+            <div id="segTheme" class="seg" role="group" aria-label="Theme"></div>
+          </div>
+        </div>
+
+        <h2 class="s-heading">Widget</h2>
+        <div class="s-card">
+          <div class="s-row">
+            <div>
+              <label for="viewSelect" class="s-row-title">Opens on</label>
+              <p class="s-row-hint">The tab the widget shows first.</p>
+            </div>
+            <select id="viewSelect" class="s-select">
+              <option value="feed">Main grid</option>
+              <option value="reels">Reels</option>
+              <option value="stories">Stories</option>
+              <option value="pillars">Content pillars</option>
+            </select>
+          </div>
+          <div class="s-row">
+            <div>
+              <label for="limitSelect" class="s-row-title">Posts shown</label>
+              <p class="s-row-hint">Only changes how many are displayed. Nothing is deleted.</p>
+            </div>
+            <select id="limitSelect" class="s-select">
+              <option value="9">9</option>
+              <option value="12">12</option>
+              <option value="18">18</option>
+              <option value="24">24</option>
+              <option value="all">All</option>
+            </select>
+          </div>
+          <div class="s-row">
+            <div>
+              <label for="tidySelect" class="s-row-title">Hide published posts older than</label>
+              <p class="s-row-hint">Keeps your grid and loading quick. They stay saved; find them in ••• → Archived.</p>
+            </div>
+            <select id="tidySelect" class="s-select">
+              <option value="never">Never</option>
+              <option value="1m">1 month</option>
+              <option value="3m">3 months</option>
+              <option value="6m">6 months</option>
+              <option value="1y">1 year</option>
+            </select>
+          </div>
+          <button id="setBio" class="s-row s-switch-row" type="button" role="switch" aria-checked="false">
+            <span class="s-row-title">Show bio</span><span class="switch"></span>
+          </button>
+          <button id="setHighlights" class="s-row s-switch-row" type="button" role="switch" aria-checked="false">
+            <span class="s-row-title">Show highlights</span><span class="switch"></span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- PROFILE -->
+      <div id="panel-profile" class="s-panel s-plain" role="tabpanel" hidden>
+        <div class="s-photo">
+          <div class="img-preview round">
+            <img id="avatarPreview" alt="Profile picture preview" hidden />
+            <span id="avatarPreviewText">No photo</span>
+          </div>
+          <div>
+            <label for="avatarInput" class="btn btn-outline btn-small file-btn">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.2"/></svg>
+              Change photo
+            </label>
+            <input type="file" id="avatarInput" accept="image/*" class="visually-hidden" />
+            <p class="s-row-hint">JPG, PNG or WebP, up to 2 MB.</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="usernameInput" class="field-label">Username</label>
+          <input type="text" id="usernameInput" maxlength="30" placeholder="username" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="displayNameInput" class="field-label">Display name</label>
+          <input type="text" id="displayNameInput" maxlength="40" placeholder="Display name" autocomplete="off" />
+        </div>
+        <div class="field">
+          <!-- "Bio" on the left, "24 / 150" on the right of the same line -->
+          <div class="label-row">
+            <label for="bioInput" class="field-label">Bio</label>
+            <span id="bioCount" class="label-count">0 / 150</span>
+          </div>
+          <textarea id="bioInput" rows="3" maxlength="150" placeholder="Short bio line goes here"></textarea>
+        </div>
+        <div class="field">
+          <label for="websiteInput" class="field-label">Website <span class="optional">optional</span></label>
+          <input type="text" id="websiteInput" placeholder="yourwebsite.com" autocomplete="off" />
+          <p class="s-row-hint">Shows as a link under your bio.</p>
+        </div>
+
+        <p id="profileError" class="form-error" role="alert"></p>
+      </div>
+
+      <!-- PILLARS: color circle + hex code + name + post count + trash, one row each -->
+      <div id="panel-pillars" class="s-panel" role="tabpanel" hidden>
+        <p class="s-hint s-hint-top">Click a circle to pick a color, or type a hex code.</p>
+        <div id="pillarRows"></div>
+        <button id="addPillar" class="add-row" type="button">+ Add pillar</button>
+        <p id="pillarsError" class="form-error" role="alert"></p>
+      </div>
+
+      <!-- CONNECTION -->
+      <div id="panel-connection" class="s-panel" role="tabpanel" hidden>
+
+        <h2 class="s-heading">Notion</h2>
+
+        <!-- Connected -->
+        <div id="connDone" hidden>
+          <div class="s-card s-card-pad">
+            <div class="conn-head">
+              <span class="conn-cloud on" title="Bridge address" id="connUrlTip">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/><path d="M9.5 13.6l2 2 3.6-3.6"/></svg>
+              </span>
+              <div>
+                <p class="conn-title">Connected to Notion</p>
+                <p class="s-row-hint">Everything saves to your Notion databases.</p>
+              </div>
+            </div>
+            <div class="conn-buttons">
+              <button id="editConnBtn" class="btn btn-outline btn-small" type="button" aria-expanded="false">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/></svg>
+                Edit connection
+              </button>
+              <button id="disconnectBtn" class="btn btn-danger btn-small" type="button">Disconnect</button>
+            </div>
+            <!-- "Edit connection" opens the same form as when not connected -->
+            <div id="editConnSlot"></div>
+            <p class="s-row-hint lock-note">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+              <span>Keep your Gridly Notion page private. Don’t publish it to the web or share it with people you don’t trust: anyone who can open the page can see and change your Gridly.</span>
+            </p>
+          </div>
+
+          <!-- Link to paste into a Notion "Embed" block -->
+          <h2 class="s-heading">Show Gridly inside Notion</h2>
+          <div class="s-card s-card-pad">
+            <p id="embedNote" class="s-row-hint" hidden></p>
+            <button id="embedBtn" class="btn btn-outline btn-small" type="button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg>
+              Copy link for Notion embed
+            </button>
+            <input type="text" id="embedLink" class="embed-link" readonly hidden aria-label="Link for the Notion embed" />
+            <p class="s-row-hint lock-note">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+              <span>This link contains your access code. Only paste it into your own Notion page, never anywhere public.</span>
+            </p>
+          </div>
+
+          <!-- Copy what's in this browser into Notion -->
+          <h2 class="s-heading">Bring in your earlier posts</h2>
+          <div id="moveCard" class="s-card s-card-pad">
+            <p class="conn-title">Copy posts from this browser to Notion</p>
+            <p class="s-row-hint">Made posts before you connected Notion? They’re only saved in this browser. Copy them to Notion so they show up on every device. Posts that were already copied are skipped, so it’s safe to run again. Keep this tab open until it’s done.</p>
+            <div class="conn-buttons">
+              <button id="moveBtn" class="btn btn-outline btn-small" type="button">Copy to Notion</button>
+              <button id="moveStop" class="btn btn-outline btn-small" type="button" hidden>Stop</button>
+            </div>
+            <p id="moveStatus" class="s-row-hint" role="status"></p>
+          </div>
+        </div>
+
+        <!-- Not connected: only the Notion card -->
+        <div id="connNotCard" class="s-card s-card-pad">
+          <div class="conn-head">
+            <span class="conn-cloud">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/></svg>
+            </span>
+            <div>
+              <p class="conn-title">Not connected</p>
+              <p class="s-row-hint">Your posts are saved in this browser only.</p>
+            </div>
+          </div>
+          <!-- The connect form (moved into "Edit connection" when already connected) -->
+          <div id="connForm">
+            <p class="s-row-hint conn-explain">Connect Notion so every device, and your Notion page, shows the same grid. You’ll need the bridge address and access code you set up in Cloudflare.</p>
+            <div class="field">
+              <label for="bridgeUrl" class="field-label">Bridge address</label>
+              <input type="text" id="bridgeUrl" placeholder="https://your-bridge.workers.dev" autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="field">
+              <label for="bridgeCode" class="field-label">Access code</label>
+              <div class="secret-box">
+                <input type="password" id="bridgeCode" placeholder="The code you saved in Cloudflare" autocomplete="off" />
+                <button type="button" id="showCode" class="eye-btn" aria-label="Show the access code" title="Show">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>
+                </button>
+              </div>
+            </div>
+            <button id="connectBtn" class="btn btn-primary conn-connect" type="button">Connect to Notion</button>
+            <p id="connError" class="form-error" role="alert"></p>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- BOTTOM BAR (pinned on every tab): Preview on the left, Discard and Save changes on the right -->
+    <div class="save-bar">
+      <button id="previewBtn" class="link-btn preview-link" type="button">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>
+        Preview
+      </button>
+      <div class="save-actions">
+        <button id="discardBtn" class="btn btn-outline" type="button" disabled>Discard</button>
+        <button id="saveBtn" class="btn btn-primary" type="button" disabled>Save changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PREVIEW: the real widget showing your unsaved changes. Opens ONLY when "Preview" is clicked. -->
+  <div id="previewModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Preview">
+    <div class="modal-content preview-content">
+      <div class="preview-head">
+        <p class="conn-title">Preview</p>
+        <button type="button" id="previewClose" class="form-close" aria-label="Close preview">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <iframe id="previewFrame" title="Widget preview"></iframe>
+      <p class="s-row-hint preview-note">Shows your unsaved changes. Click its tabs to look around.</p>
+    </div>
+  </div>
+
+  <!-- "Are you sure?" pop-up -->
+  <div id="confirmModal" class="modal hidden" role="alertdialog" aria-modal="true" aria-label="Please confirm">
+    <div class="modal-content confirm-content">
+      <h2 id="confirmTitle" class="confirm-title" hidden></h2>
+      <p id="confirmText"></p>
+      <div class="form-actions">
+        <button id="confirmCancel" class="btn btn-outline" type="button">Cancel</button>
+        <button id="confirmOk" class="btn btn-danger" type="button">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Small message bar at the bottom of the screen -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="settings.js"></script>
+</body>
+</html>

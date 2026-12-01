@@ -1,0 +1,19 @@
+# Files Git should NOT save or upload to GitHub
+
+# Never upload keys or passwords
+.env
+*.env
+.dev.vars
+
+# Gridly backup files may contain your private posts and photos
+gridly-backup-*.json
+gridly-text-*
+
+# Editor and tool settings
+.claude/
+.vscode/
+
+# System junk
+Thumbs.db
+desktop.ini
+.DS_Store

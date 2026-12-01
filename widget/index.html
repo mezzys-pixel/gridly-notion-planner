@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<!-- GRIDLY · MIT License (see the LICENSE file) -->
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Makes the page fit phone screens properly -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GRIDLY – Grid Planner</title>
+  <!-- The Inter font (free, from Google Fonts). If it can't load, the device's own font is used. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" />
+  <!-- Connects our design file -->
+  <link rel="stylesheet" href="style.css" />
+  <!-- Shared saving/loading code (must come before the widget files at the bottom) -->
+  <script src="config.js"></script>
+  <script src="gridly-data.js"></script>
+</head>
+<body>
+
+  <main id="app" class="widget">
+
+    <!-- ••• BUTTON + ITS MENU: pinned to the top-right corner of the widget -->
+    <div class="more-wrap">
+      <button id="menuBtn" class="tool tool-more" type="button" aria-haspopup="true" aria-expanded="false" aria-label="More options" data-tip="More">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>
+      </button>
+
+      <!-- The ••• menu (closed by default). Three groups, separated by thin lines. -->
+      <div id="menu" class="menu more-menu" hidden>
+        <button id="toggleBio" class="menu-row" type="button" role="switch" aria-checked="false">
+          <svg class="icon menu-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg>
+          <span class="menu-label">Show bio</span><span class="switch"></span>
+        </button>
+        <button id="toggleHighlights" class="menu-row" type="button" role="switch" aria-checked="false">
+          <svg class="icon menu-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="12" r="3.5"/><circle cx="17" cy="12" r="3.5"/></svg>
+          <span class="menu-label">Show highlights</span><span class="switch"></span>
+        </button>
+        <hr />
+        <!-- Archived posts and stories: hidden from the grid, kept in Notion -->
+        <button id="archiveLink" class="menu-row" type="button">
+          <svg class="icon menu-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg>
+          <span class="menu-label">Archived</span><span id="archiveCount" class="menu-count"></span>
+        </button>
+        <a id="settingsLink" class="menu-row" href="settings.html">
+          <svg class="icon menu-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>
+          <span class="menu-label">Settings</span>
+        </a>
+        <hr />
+        <!-- Backup: saves everything (posts, photos, videos, notes, settings) into one file, and loads it back.
+             Connected to Notion: Notion keeps your content, so this becomes a text-only copy and
+             "Restore" is replaced by a pointer to Notion's Trash (see widget-grid.js, renderChrome) -->
+        <button id="exportBtn" class="menu-row" type="button">
+          <svg class="icon menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/></svg>
+          <span id="exportLabel" class="menu-label">Save a backup</span>
+        </button>
+        <label for="importInput" id="importBtn" class="menu-row" role="button" tabindex="0">
+          <svg class="icon menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 20h14"/></svg>
+          <span class="menu-label">Restore from backup</span>
+        </label>
+        <p id="notionRestoreNote" class="menu-note" hidden>Deleted something? Restore it from <strong>Notion’s Trash</strong> (left sidebar) within 30 days.</p>
+        <input type="file" id="importInput" accept=".json,application/json" class="visually-hidden" />
+      </div>
+    </div>
+
+    <!-- PROFILE (hidden unless "Show bio" is switched on) -->
+    <section id="profileSection" class="profile" hidden>
+      <div class="profile-top">
+        <img id="avatar" class="avatar" alt="Profile picture" />
+        <div class="profile-info">
+          <h1 id="username" class="username"></h1>
+          <ul class="stats">
+            <li><strong id="postCount">0</strong> Posts</li>
+            <li><strong id="reelCount">0</strong> Reels</li>
+            <li><strong id="storyCount">0</strong> Stories</li>
+          </ul>
+        </div>
+      </div>
+      <p id="displayName" class="display-name"></p>
+      <p id="bio" class="bio"></p>
+      <p id="profileLinks" class="profile-links" hidden></p>
+    </section>
+
+    <!-- HIGHLIGHTS (hidden unless "Show highlights" is switched on) -->
+    <section id="highlightsRow" class="highlights" aria-label="Story highlights" hidden></section>
+
+    <!-- TOOLBAR: Create alone on the left; small quiet icons on the right (cloud, Refresh, Plan) -->
+    <div class="actions">
+      <button id="addBtn" class="btn btn-primary" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Create a post or story">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Create</span>
+      </button>
+
+      <!-- Create menu: Post (photo, carousel or reel → Main Grid; reels also in Reels tab) or Story -->
+      <div id="createMenu" class="menu create-menu" hidden>
+        <button id="createPost" class="menu-row create-row" type="button">
+          <span><strong>Post</strong><small>Photo, carousel or reel</small></span>
+        </button>
+        <button id="createStory" class="menu-row create-row" type="button">
+          <span><strong>Story</strong><small>Shows in the Stories tab</small></span>
+        </button>
+      </div>
+      <!-- Quiet icon buttons. When needed, a short label appears after the icon in a soft pill. -->
+      <div class="tools">
+        <!-- Notion mode only: a small cloud. Check = saved, fading = saving, red "Retry" = not saved. -->
+        <button id="syncStatus" class="tool tool-sync" type="button" hidden>
+          <span class="tool-label"></span>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/><path class="cloud-check" d="M9.5 13.6l2 2 3.6-3.6"/><path class="cloud-alert" d="M12.5 10.5v3.2M12.5 16.2v.1"/></svg>
+        </button>
+        <button id="refreshBtn" class="tool" type="button" aria-label="Refresh" data-tip="Refresh">
+          <span class="tool-label" aria-live="polite"></span>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.5h-4.5"/></svg>
+        </button>
+        <!-- Filter: show only some statuses and/or pillars (a temporary view; nothing is changed) -->
+        <button id="filterBtn" class="tool tool-filter" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Filter posts" data-tip="Filter">
+          <span class="tool-label">Filtered</span>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/></svg>
+        </button>
+        <button id="planBtn" class="tool tool-plan" type="button" aria-pressed="false" aria-label="Turn on Plan mode to rearrange posts" data-tip="Plan">
+          <span class="tool-label">Plan mode</span>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>
+        </button>
+      </div>
+      <!-- Filter menu: tick statuses and/or pillars. Within a group = any of them; between groups = both. -->
+      <div id="filterMenu" class="menu filter-menu" hidden>
+        <p class="menu-heading">Status</p>
+        <div id="filterStatuses"></div>
+        <hr />
+        <p class="menu-heading">Pillar <span class="menu-heading-note">posts &amp; reels</span></p>
+        <div id="filterPillars"></div>
+        <hr />
+        <button id="filterClear" class="menu-row" type="button">
+          <svg class="icon menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          <span class="menu-label">Clear filter</span>
+        </button>
+      </div>
+      <!-- PLAN MODE ONLY: the toolbar becomes the Plan bar. The green "Plan mode" button moves
+           to the left, Cancel and Save show here, and Create, the cloud and Refresh are hidden. -->
+      <div id="planActions" class="plan-actions" hidden>
+        <!-- Select: tick several posts, then Archive or Delete them together (bar at the bottom) -->
+        <button id="planSelect" class="btn btn-outline" type="button" aria-label="Select posts" title="Select posts">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/></svg><span class="btn-word">Select</span>
+        </button>
+        <button id="planCancel" class="btn btn-outline" type="button">Cancel</button>
+        <button id="planSave" class="btn btn-primary" type="button">Save</button>
+        <!-- While selecting -->
+        <span id="selectTitle" class="select-title" hidden>Select posts</span>
+        <button id="selectAll" class="btn btn-outline" type="button" hidden>Select all</button>
+        <button id="selectDone" class="btn btn-primary" type="button" hidden>Done</button>
+      </div>
+    </div>
+
+    <!-- TABS: Main Grid, Reels, Stories, Content Pillars (in this order) -->
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button class="tab active" data-view="feed" role="tab" aria-selected="true" aria-label="Main Grid" title="Main Grid">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>
+      </button>
+      <button class="tab" data-view="reels" role="tab" aria-selected="false" aria-label="Reels" title="Reels">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 8.5h18M8.5 3l3 5.5M14 3l3 5.5"/><path d="M10 12.5v5l4.5-2.5z" fill="currentColor"/></svg>
+      </button>
+      <button class="tab" data-view="stories" role="tab" aria-selected="false" aria-label="Stories" title="Stories">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="3.2 3"/><path d="M12 8v8M8 12h8"/></svg>
+      </button>
+      <button class="tab" data-view="pillars" role="tab" aria-selected="false" aria-label="Content Pillars" title="Content Pillars">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></svg>
+      </button>
+    </nav>
+
+    <!-- GRIDS: JavaScript fills these in. Only one is visible at a time. -->
+    <section id="grid" class="grid" aria-label="Post grid"></section>
+    <section id="reelGrid" class="grid reel-grid" aria-label="Reels grid" hidden></section>
+    <section id="storyGrid" class="grid story-grid" aria-label="Stories grid" hidden></section>
+
+    <!-- ARCHIVED (⋯ menu → Archived): hidden posts and stories, still saved -->
+    <section id="archiveView" class="archive-view" aria-label="Archived" hidden>
+      <div class="archive-bar">
+        <div>
+          <p class="archive-title">Archived</p>
+          <p class="archive-note">Hidden from your grid, still saved. Open one and click Unarchive to show it again.</p>
+        </div>
+        <button id="archiveBack" class="btn" type="button">Back to grid</button>
+      </div>
+      <p id="archiveLoading" class="archive-subtitle" hidden>Loading…</p>
+      <p id="archivePostsTitle" class="archive-subtitle">Posts &amp; reels</p>
+      <div id="archiveGrid" class="grid"></div>
+      <p id="archiveStoriesTitle" class="archive-subtitle">Stories</p>
+      <div id="archiveStoryGrid" class="grid story-grid"></div>
+      <!-- Auto-tidy (Settings → "Hide published posts older than"): old published posts and stories -->
+      <div id="olderSection" hidden>
+        <p class="archive-subtitle">Older published</p>
+        <p class="archive-note older-note">Tidied away by your Settings. Still saved; change the setting to show them again.</p>
+        <div id="olderGrid" class="grid"></div>
+        <div id="olderStoryGrid" class="grid story-grid"></div>
+      </div>
+    </section>
+
+    <!-- Shown when the "posts shown" limit hides some posts -->
+    <p id="limitNote" class="limit-note" hidden>
+      <span id="limitText"></span> <a id="limitSettingsLink" href="settings.html">Change in Settings</a>
+    </p>
+  </main>
+
+  <!-- ========== POP-UP WINDOWS (modals) ========== -->
+
+  <!-- 1. Details pop-up (posts, reels, stories, highlights) -->
+  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Details">
+    <div id="detailContent" class="modal-content">
+      <button id="closeBtn" class="close-btn" aria-label="Close">&times;</button>
+      <!-- Photo, video, or swipeable carousel (filled in by widget-popup.js) -->
+      <div id="modalMedia" class="modal-media"></div>
+      <div class="modal-details">
+        <div id="badgeRow" class="badge-row">
+          <span id="modalStatus" class="soft-chip"></span>
+          <span id="modalPillar" class="soft-chip" hidden></span>
+        </div>
+        <!-- Instagram-style caption: profile picture, bold username, then the caption -->
+        <div class="modal-caption-row">
+          <img id="modalAvatar" class="modal-avatar" alt="" />
+          <p class="modal-caption"><strong id="modalUser" class="modal-user"></strong> <span id="modalCaption"></span></p>
+        </div>
+        <!-- Publish date on the left ("Fri, Nov 14 · in 3 days"). On the right, a small "Canva" link,
+             only when the post has a live Canva design. -->
+        <p id="modalDateRow" class="modal-date">
+          <span class="modal-date-text">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+            <span id="modalDate" title="Publish date"></span>
+          </span>
+          <a id="canvaOpen" class="canva-open" href="#" target="_blank" rel="noopener noreferrer" title="Open this design in Canva" hidden>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>
+            <span>Canva</span>
+          </a>
+        </p>
+
+        <!-- Notes on this post (not for highlights): e.g. a client's review -->
+        <section id="commentsBox" class="comments" aria-label="Notes">
+          <p class="comments-title">Notes <span id="commentCount"></span></p>
+          <ul id="commentList" class="comment-list"></ul>
+          <p id="noNotes" class="no-notes">No notes yet.</p>
+          <form id="commentForm" class="comment-form" novalidate>
+            <textarea id="commentInput" rows="1" maxlength="500" placeholder="Add a note or feedback…" aria-label="Add a note"></textarea>
+            <button type="submit" id="commentPost" class="link-btn post-btn" disabled>Add</button>
+          </form>
+          <p class="note-author">Writing as <strong id="noteAuthorName"></strong> · <button type="button" id="changeAuthor" class="link-btn quiet-link">Change</button></p>
+        </section>
+        <!-- Only in the Archived list (⋯ → Archived). Everywhere else, changes happen in Plan mode. -->
+        <div id="detailActions" class="modal-actions" hidden>
+          <button id="editBtn" class="btn" type="button">Edit</button>
+          <button id="archiveBtn" class="btn" type="button">Unarchive</button>
+          <button id="deleteBtn" class="btn btn-danger" type="button">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. The edit pop-up (Plan mode, and when creating something new).
+       Posts, reels, stories and highlights. Everything can be changed here; "Save changes" saves it. -->
+  <div id="formModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+    <div id="formContent" class="modal-content form-content">
+      <div class="form-head">
+        <h2 id="formTitle" class="form-title">New post</h2>
+        <!-- Editing only: Pin / Archive / Delete, as small quiet icons next to the ✕ -->
+        <div class="form-head-tools">
+          <button type="button" id="formPin" class="icon-btn" title="Pin to the top of the grid" aria-label="Pin" hidden>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 2.5l6 6-2.2.9-3.4 3.4.4 4.6-1.8 1.8-4.2-4.2-5.1 5.1-1.2-1.2 5.1-5.1-4.2-4.2 1.8-1.8 4.6.4 3.4-3.4z"/></svg>
+          </button>
+          <button type="button" id="formArchive" class="icon-btn" title="Archive (hide from the grid)" aria-label="Archive" hidden>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></svg>
+          </button>
+          <button type="button" id="formDelete" class="icon-btn danger" title="Delete" aria-label="Delete" hidden>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>
+          </button>
+          <button type="button" id="formClose" class="form-close" aria-label="Close">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+      <form id="itemForm" novalidate>
+
+        <!-- Post type (posts only): decides what the media box below asks for -->
+        <div id="typeField" class="field">
+          <p class="visually-hidden" id="typeLabel">Post type</p>
+          <div class="type-seg" role="radiogroup" aria-labelledby="typeLabel">
+            <button type="button" class="type-opt" data-type="image" role="radio">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/></svg>
+              <span>Photo</span>
+            </button>
+            <button type="button" class="type-opt" data-type="carousel" role="radio">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="12.5" height="12.5" rx="2.5"/><path d="M4.5 8v9a3 3 0 0 0 3 3h9"/></svg>
+              <span>Carousel</span>
+            </button>
+            <button type="button" class="type-opt" data-type="video" role="radio">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M3.5 8.5h17M8.5 3.5l3 5M14 3.5l3 5"/><path d="M10.5 12v5l4-2.5z" fill="currentColor"/></svg>
+              <span>Reel</span>
+            </button>
+          </div>
+          <!-- The real value (the buttons above set it) -->
+          <select id="typeSelect" class="visually-hidden" tabindex="-1" aria-hidden="true">
+            <option value="image">Photo</option>
+            <option value="carousel">Carousel</option>
+            <option value="video">Reel</option>
+          </select>
+        </div>
+
+        <!-- ONE media box: a small preview on the left; on the right "Choose from computer",
+             "or", and one link box that takes a picture link (Drive, Dropbox) OR a Canva design link.
+             After a link is pasted, the right side shows what kind of link it is instead. -->
+        <div class="field media-field">
+          <div class="media-box">
+            <!-- Carousel: the row of slides (full width, above) -->
+            <div id="slideMedia" hidden>
+              <p id="mediaLabel" class="field-label">Slides</p>
+              <div id="slideStrip" class="slide-strip"></div>
+            </div>
+
+            <div class="media-main">
+              <!-- Photo, or Reel video: small preview -->
+              <div id="singleMedia" class="single-media">
+                <div id="imgPreview" class="img-preview">
+                  <img id="previewImg" alt="Preview of the cover" hidden />
+                  <span id="previewText">No photo yet</span>
+                </div>
+              </div>
+
+              <div class="media-side">
+                <!-- Upload buttons, "or", and the link box -->
+                <div id="mediaActions" class="media-actions">
+                  <label for="videoInput" id="videoBtn" class="btn btn-outline btn-small file-btn" hidden>Choose video</label>
+                  <input type="file" id="videoInput" accept="video/*" class="visually-hidden" />
+                  <label for="fileInput" id="photoBtn" class="btn btn-outline btn-small file-btn">Choose from computer</label>
+                  <input type="file" id="fileInput" accept="image/*" class="visually-hidden" />
+                  <label for="slideInput" id="slideBtn" class="btn btn-outline btn-small file-btn" hidden>Add photos or videos</label>
+                  <input type="file" id="slideInput" accept="image/*,video/*" multiple class="visually-hidden" />
+                  <button type="button" id="fromStoriesBtn" class="btn btn-outline btn-small file-btn" hidden>Choose from Stories</button>
+                  <button type="button" id="removeVideoBtn" class="link-btn" hidden>Remove video</button>
+                  <p class="media-or">or</p>
+                  <!-- The one link box. Gridly works out what kind of link it is:
+                       canva.com = a live Canva design; anything else = a picture link. Nothing is downloaded.
+                       Pasting adds it straight away (Enter works too). -->
+                  <input type="url" id="linkInput" class="link-input" placeholder="Paste a link (Drive, Dropbox or Canva)" aria-label="Paste a link" />
+                </div>
+
+                <!-- After pasting: what kind of link it is, a hint, and "Remove link" -->
+                <div id="linkChips" class="link-chips" hidden>
+                  <span id="linkChip" class="link-chip"></span>
+                  <p id="linkNote" class="field-note"></p>
+                  <button type="button" id="linkRemove" class="link-btn">Remove link</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Highlights: pick one of your planned stories as the cover -->
+            <div id="storyPicker" class="story-picker" hidden></div>
+
+            <!-- Small grey upload hint inside the box; it changes with the post type -->
+            <p id="mediaNote" class="field-note">JPG, PNG or WebP. Big photos are shrunk automatically. Or paste a picture link (Google Drive or Dropbox) or a Canva embed link.</p>
+          </div>
+          <!-- Holds the Canva design link (filled in by the link box above) -->
+          <input type="hidden" id="canvaInput" />
+        </div>
+
+        <!-- Caption (or the highlight's name) -->
+        <div class="field">
+          <label id="captionLabel" class="field-label" for="captionInput">Caption</label>
+          <div class="caption-box">
+            <textarea id="captionInput" rows="4" maxlength="300" placeholder="Write a caption…"></textarea>
+            <span id="captionCount" class="char-count">0/300</span>
+          </div>
+        </div>
+
+        <!-- Notion mode, posts and stories: a name for the post in your Notion database only
+             (calendar cards, the Content tab). Never shown in Gridly's grid or pop-ups. -->
+        <div id="titleRow" class="field" hidden>
+          <label for="titleInput" class="field-label">Title in Notion <span class="optional">optional</span></label>
+          <input type="text" id="titleInput" maxlength="100" placeholder="e.g. Spring sale teaser" autocomplete="off" />
+          <p class="field-note">Only shown in your Notion database. Empty = the caption’s first line.</p>
+        </div>
+
+        <!-- Publish date (= the Date column in Notion) and Content pillar, side by side -->
+        <div class="field-row side-by-side">
+          <div id="dateRow" class="field">
+            <label for="dateInput" class="field-label">Publish date</label>
+            <input type="date" id="dateInput" />
+            <!-- When it goes out: "Today", "Fri · in 3 days", "2 days ago" (filled in by widget-editor.js) -->
+            <p id="dateChip" class="field-note date-hint"></p>
+          </div>
+          <!-- Content pillar (posts only) -->
+          <div id="postFields" class="field">
+            <label for="pillarSelect" class="field-label">Content pillar</label>
+            <select id="pillarSelect"></select>
+          </div>
+        </div>
+
+        <!-- Status (not used by highlights): a dropdown with a colored dot next to the name -->
+        <div id="statusRow" class="field">
+          <label for="statusSelect" class="field-label">Status</label>
+          <div class="status-select">
+            <i id="statusDot" class="status-dot" aria-hidden="true"></i>
+            <select id="statusSelect"></select>
+          </div>
+        </div>
+      </form>
+
+      <!-- Notes (when editing a post or story; moved here from the details pop-up). Folded closed. -->
+      <div id="formNotes" class="form-notes" hidden></div>
+
+      <p id="formError" class="form-error" role="alert"></p>
+
+      <!-- Cancel + Save, always pinned to the bottom of the pop-up -->
+      <div class="form-actions editor-actions">
+        <button type="button" id="formCancel" class="btn btn-outline">Cancel</button>
+        <button type="submit" id="formSave" form="itemForm" class="btn btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Confirmation pop-up ("Are you sure?") -->
+  <div id="confirmModal" class="modal hidden" role="alertdialog" aria-modal="true" aria-label="Please confirm">
+    <div class="modal-content confirm-content">
+      <!-- The bold title is only used by some questions (e.g. "Discard changes?") -->
+      <h2 id="confirmTitle" class="confirm-title" hidden></h2>
+      <p id="confirmText"></p>
+      <div class="form-actions">
+        <button id="confirmCancel" class="btn btn-outline" type="button">Cancel</button>
+        <button id="confirmOk" class="btn btn-danger" type="button">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Selecting posts (Plan mode → Select): how many are ticked, and what to do with them -->
+  <div id="selectBar" class="select-bar" role="toolbar" aria-label="Selected posts" hidden>
+    <span id="selectCount" class="select-count" aria-live="polite">Tap to select</span>
+    <button id="selectArchive" class="btn btn-outline" type="button">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11h14V8M10 12h4"/></svg>Archive
+    </button>
+    <button id="selectDelete" class="btn btn-danger" type="button">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Delete
+    </button>
+  </div>
+
+  <!-- 4. First-time setup: Gridly builds their database in Notion -->
+  <div id="setupModal" class="modal hidden" role="alertdialog" aria-modal="true" aria-labelledby="setupTitle" aria-describedby="setupText">
+    <div class="modal-content confirm-content setup-content">
+      <div id="setupSpinner" class="setup-spinner" aria-hidden="true"></div>
+      <h2 id="setupTitle" class="confirm-title">Setting up your Gridly…</h2>
+      <p id="setupText">Gridly is making its database in your Notion page. This takes about 30 seconds. Please keep this page open.</p>
+      <div id="setupActions" class="form-actions" hidden>
+        <button id="setupRetry" class="btn btn-primary" type="button">Try again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Small message bar at the bottom of the screen -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Connects our logic file. Placed last so the page above exists first -->
+  <!-- The widget, in topic files. The ORDER matters: widget-start.js starts the app, so it comes last. -->
+  <script src="widget-state.js"></script>
+  <script src="widget-grid.js"></script>
+  <script src="widget-plan.js"></script>
+  <script src="widget-popup.js"></script>
+  <script src="widget-editor.js"></script>
+  <script src="widget-start.js"></script>
+</body>
+</html>
