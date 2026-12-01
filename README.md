@@ -46,6 +46,10 @@ Follow the **[step-by-step setup guide](docs/SETUP-GUIDE.md)** (with screenshots
 
 The first time it opens, Gridly builds its database in the page you shared.
 
+## After setup
+
+Read **[Using Gridly](docs/USING-GRIDLY.md)**: what you can change in Notion, what can break Gridly, and how to delete posts safely.
+
 ## Stay safe
 
 - **Treat your Notion key like a password.** It goes only into Cloudflare as a *Secret*. Never put it in a file, a chat or a screenshot.

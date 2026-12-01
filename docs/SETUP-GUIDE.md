@@ -255,9 +255,6 @@ The **Copy my Notion link** button only knows the first bridge, so it can't make
 
 ## Good to know
 
-- Your posts live in the **Gridly** database on your Notion page. You can rename its columns, but don't delete them or change their type.
-- Delete posts **from Gridly**, not from Notion, so their notes are removed too.
-- On Notion's free plan, stay the only **member** of your workspace. Invite other people as **guests**.
-- After changing something directly in Notion, click **Refresh** in Gridly.
+- **Read [Using Gridly](USING-GRIDLY.md)** for what you can and can't change in Notion, how to delete posts safely, and the free plan rules.
 - **To stop using Gridly:** remove the connection from your page (**•••** → **Connections**), then delete the Worker and the Pages project in Cloudflare.
 - **If your link or key ever leaks:** change the `ACCESS_CODE` secret and make a new link (step 21). For the key, make a new one in Notion and update `NOTION_TOKEN`.
