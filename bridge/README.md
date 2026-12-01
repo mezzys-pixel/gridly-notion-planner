@@ -16,7 +16,7 @@ You don't change anything in `worker.js`. You paste it into a Cloudflare Worker 
 1. In Cloudflare, create a Worker (for example `gridly-bridge`), open **Edit code**, replace everything with the contents of `worker.js`, and press **Deploy**.
 2. Create a **KV namespace** (any name, for example `gridly-kv`).
 3. In your Worker's **Settings → Bindings**, add that KV namespace with the variable name `GRIDLY_KV`.
-4. In your Worker's **Settings → Variables and Secrets**, add two items of type **Secret**:
+4. In your Worker's **Settings → Runtime variables and secrets**, click **Add variable** and add two items, with **Secret** ticked on both:
 
 | Name | Value |
 |---|---|

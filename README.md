@@ -34,7 +34,7 @@ You build your own copy with your own free accounts. Nobody else holds your keys
 
 ## Set it up
 
-Follow the **[step-by-step setup guide](docs/SETUP-GUIDE.md)** (with a screenshot for each step). The short version:
+Follow the **[step-by-step setup guide](docs/SETUP-GUIDE.md)** (with screenshots). The short version:
 
 1. Download this project: **Code → Download ZIP**, then unzip it.
 2. In Notion, create a connection, copy its key, and share **one empty page** with it.
