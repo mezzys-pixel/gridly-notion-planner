@@ -1,5 +1,3 @@
-# Setup guide
+# Docs
 
-The step-by-step guide with screenshots goes here (coming next).
-
-Until then, see the short version in the [main README](../README.md) and the [bridge notes](../bridge/README.md).
+- [Setup guide](SETUP-GUIDE.md): build your own Gridly, step by step.

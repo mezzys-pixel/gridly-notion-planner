@@ -15,7 +15,7 @@ No coding tools are needed.
 
 ## Set it up
 
-A step-by-step guide with screenshots is coming in [docs/](docs/). The short version:
+Follow the **[step-by-step setup guide](docs/SETUP-GUIDE.md)** (about 30 minutes). The short version:
 
 1. Download this project: **Code → Download ZIP**, then unzip it.
 2. In Notion, create a connection (integration), copy its key, and share **one empty page** with it.
