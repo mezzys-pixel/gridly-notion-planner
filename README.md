@@ -22,7 +22,8 @@ A step-by-step guide with screenshots is coming in [docs/](docs/). The short ver
 3. In Cloudflare, make a Worker and paste in [bridge/worker.js](bridge/worker.js). Add the settings listed in [bridge/README.md](bridge/README.md).
 4. Open `widget/config.js` and paste in your Worker's address.
 5. Upload the `widget` folder to Cloudflare Pages (drag and drop) or GitHub Pages.
-6. In Notion, type `/embed` and paste your widget's address followed by `#code=` and your access code, like `https://my-gridly.pages.dev/#code=YOUR_ACCESS_CODE`.
+6. Open your widget's address in a browser, type your access code and press **Copy my Notion link**.
+7. In Notion, type `/embed`, paste the link and press **Embed link**.
 
 The first time it opens, Gridly builds its database in the page you shared.
 

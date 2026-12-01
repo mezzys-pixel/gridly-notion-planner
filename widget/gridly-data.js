@@ -469,11 +469,69 @@ function showNoLinkNotice() {
   title.textContent = "Open Gridly from Notion";
   const text = document.createElement("p");
   text.textContent = CONFIG_BRIDGE_URL
-    ? "This page needs your Gridly link, which ends in #code= and your access code. Open it from the Gridly box in your Notion page."
+    ? "Gridly works inside Notion. Open it from the Gridly box in your Notion page."
     : "Almost there: config.js still has no bridge address. Paste yours into it, then upload the widget folder again.";
   card.append(logo, title, text);
+  // (A link can't be made from files opened straight off your computer: Notion couldn't reach them)
+  if (CONFIG_BRIDGE_URL && location.protocol !== "file:") card.appendChild(makeLinkMaker());
   view.appendChild(card);
   document.body.appendChild(view);
+}
+
+// First-time setup, on the notice above: type your access code, and Gridly checks it with your
+// bridge, then copies the link to paste into Notion. The code isn't saved here.
+function makeLinkMaker() {
+  const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+  const form = make("form", { className: "link-maker" });
+  const label = make("label", { className: "field-label", htmlFor: "linkCode", textContent: "Setting it up? Type your access code" });
+  const field = make("div", { className: "field" });
+  const input = make("input", { id: "linkCode", type: "password", autocomplete: "off", placeholder: "The code you saved in Cloudflare" });
+  field.appendChild(input);
+  const button = make("button", { type: "submit", className: "btn btn-primary", textContent: "Copy my Notion link" });
+  const message = make("p", { className: "link-message" });
+  message.setAttribute("role", "status");
+  const result = make("div", { className: "field", hidden: true });
+  const linkBox = make("input", { type: "text", readOnly: true });
+  linkBox.setAttribute("aria-label", "Your Notion link");
+  result.appendChild(linkBox);
+  form.append(label, field, button, message, result);
+
+  const say = (words, isError = false) => {
+    message.textContent = words;
+    message.classList.toggle("error", isError);
+  };
+  input.addEventListener("input", () => { say(""); result.hidden = true; });
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    result.hidden = true;
+    const conn = cleanConnection({ url: CONFIG_BRIDGE_URL, code: input.value.trim() });
+    if (!input.value.trim()) { say("Type your access code first.", true); return; }
+    if (!conn) { say("The bridge address in config.js doesn’t look right. It should look like https://….workers.dev", true); return; }
+    button.disabled = true;
+    say("Checking…");
+    try {
+      await bridgeFetch("/api/ping", {}, conn);
+    } catch (error) {
+      say(error.status === 401 ? "That access code isn’t right. Check the ACCESS_CODE secret in Cloudflare." : error.message, true);
+      return;
+    } finally {
+      button.disabled = false;
+    }
+    // This website's address (Settings is a page inside it, so that part is removed)
+    const site = location.origin + location.pathname.replace(/(settings(\.html)?|index\.html)$/, "");
+    linkBox.value = `${site}#code=${encodeURIComponent(conn.code)}`;
+    result.hidden = false;
+    try {
+      await navigator.clipboard.writeText(linkBox.value);
+      say("Link copied ✓ In Notion, type /embed, paste it and press Embed link. Never share this link.");
+    } catch (error) {
+      // Some browsers block copying: the link is selected, ready to copy by hand
+      linkBox.focus();
+      linkBox.select();
+      say("Copy the link below (Ctrl+C, or ⌘C on a Mac). Then in Notion, type /embed and paste it. Never share this link.");
+    }
+  });
+  return form;
 }
 
 // The profile of a Gridly whose Notion Profile tab is still empty (e.g. a brand new Gridly)
